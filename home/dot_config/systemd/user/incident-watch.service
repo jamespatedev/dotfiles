@@ -1,0 +1,6 @@
+[Unit]
+Description=Incident watch: start a triage agent for problems worth a look (~/github/homelab/incidents)
+
+[Service]
+Type=oneshot
+ExecStart=%h/github/homelab/scripts/incident-watch.sh

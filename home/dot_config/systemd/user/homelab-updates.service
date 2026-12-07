@@ -1,0 +1,8 @@
+[Unit]
+Description=Weekly homelab updates (a Claude Code agent in the scheduled-agents Rex session)
+After=rex.service
+Wants=rex.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/scheduled-agent homelab-updates %h/github/homelab %h/github/homelab/maintenance/weekly.md "Homelab updates"

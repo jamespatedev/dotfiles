@@ -9,6 +9,8 @@ Host *
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 {{ end }}
 Host code.home
+  # Fixed IPs (UniFi reservations), so these work where .home names don't resolve (e.g. on a VPN).
+  HostName 192.168.1.122
   User james
   ForwardAgent yes
   # Rex: forward code.home's Rex server socket here, so the local Rex app can reach it.
@@ -17,6 +19,7 @@ Host code.home
 
 # The Unraid server (homelab repo).
 Host homelab.home
+  HostName 192.168.1.42
   User root
 {{- if ne .ostype "mac" }}
   IdentityFile ~/.ssh/id_ed25519

@@ -1,0 +1,20 @@
+#!/bin/sh
+# maint [on DURATION | off]: maintenance mode for incident-watch (no triage agents while it's on), e.g. before
+# restarting the server. DURATION like 30m, 2h, 1d (default 2h). It turns itself off when the time is up.
+# `maint` alone shows the state.
+set -eu
+f=${XDG_STATE_HOME:-$HOME/.local/state}/incidents/maint-until
+mkdir -p "$(dirname "$f")"
+case "${1:-status}" in
+  on)
+    d=${2:-2h}
+    s=$(echo "$d" | sed -E 's/^([0-9]+)m$/\1*60/; s/^([0-9]+)h$/\1*3600/; s/^([0-9]+)d$/\1*86400/')
+    case "$s" in *[!0-9*]*|'') echo "maint: duration like 30m, 2h or 1d" >&2; exit 2;; esac
+    echo $(( $(date +%s) + $s )) > "$f"
+    echo "maintenance on until $(date -d @"$(cat "$f")" '+%a %H:%M')" ;;
+  off) rm -f "$f"; echo "maintenance off" ;;
+  status)
+    if [ -f "$f" ] && [ "$(date +%s)" -lt "$(cat "$f")" ]; then echo "maintenance on until $(date -d @"$(cat "$f")" '+%a %H:%M')"
+    else echo "maintenance off"; fi ;;
+  *) echo "usage: maint [on DURATION | off]" >&2; exit 2 ;;
+esac

@@ -3,6 +3,9 @@
 .config/gnome-terminal.conf
 .config/systemd
 .local/bin/rex-refresh
+.local/bin/scheduled-agent
+.local/bin/maint
+.config/scheduled-agents
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
 Library

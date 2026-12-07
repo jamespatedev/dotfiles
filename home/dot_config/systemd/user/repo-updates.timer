@@ -1,0 +1,9 @@
+[Unit]
+Description=Sunday 07:00 New York: weekly repo dependency and security updates in a Rex tab
+
+[Timer]
+OnCalendar=Sun *-*-* 07:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target

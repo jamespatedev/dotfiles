@@ -4,6 +4,9 @@
 # (lingering), the socket answers the first connection, and the server starts at boot so rexume reopens the Claude
 # sessions straight away instead of when someone next connects. Only where `rex` is installed (the dev VM).
 # rex-refresh: {{ include "dot_config/systemd/user/rex-refresh.timer" | sha256sum }}
+# homelab-updates: {{ include "dot_config/systemd/user/homelab-updates.timer" | sha256sum }}
+# repo-updates: {{ include "dot_config/systemd/user/repo-updates.timer" | sha256sum }}
+# incident-watch: {{ include "dot_config/systemd/user/incident-watch.timer" | sha256sum }}
 set -eu
 command -v rex >/dev/null 2>&1 || exit 0
 if ! loginctl show-user "$USER" -p Linger 2>/dev/null | grep -q '=yes'; then
@@ -14,5 +17,10 @@ systemctl --user enable rex.socket rex.service >/dev/null 2>&1 || true
 systemctl --user daemon-reload
 systemctl --user enable rex-refresh.timer >/dev/null 2>&1 || true
 systemctl --user start rex-refresh.timer >/dev/null 2>&1 || true
+# Scheduled Claude Code agents, each a tab of the scheduled-agents Rex session (~/.local/bin/scheduled-agent):
+# repo-updates, Sundays 07:00 New York; homelab-updates, Sundays 08:00 New York.
+systemctl --user enable --now repo-updates.timer homelab-updates.timer >/dev/null 2>&1 || true
+# incident-watch, every 5 minutes: a triage agent tab per problem (~/github/homelab/incidents/README.md).
+systemctl --user enable --now incident-watch.timer >/dev/null 2>&1 || true
 echo "Rex starts at boot (rex.socket, rex.service enabled); rex-refresh.timer restarts it on Sundays after upgrades"
 {{- end }}

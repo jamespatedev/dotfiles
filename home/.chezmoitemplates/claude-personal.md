@@ -38,6 +38,7 @@ https://app.notion.com/p/3e9485249bb58090b42ac2b17e4320e3
 - Codes in Go and TypeScript/Svelte; Python via uv. Primary machine: M4 MacBook Air; dotfiles via chezmoi.
 - Homelab: Unraid + Komodo + Traefik, UniFi (UDM SE), repo jamespatedev/homelab.
 - Wants direct, terse, specific answers. Push back when reasoning is weak; no deference or hype.
+- No "hire a licensed electrician/plumber/contractor" or permit/code caveats unless asked; give the practical how-to.
 - Work AI tools are limited to IBM-approved paths; don't assume personal tooling applies to work.
 
 ## Git

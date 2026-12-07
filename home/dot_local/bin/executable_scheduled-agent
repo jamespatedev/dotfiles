@@ -1,0 +1,30 @@
+#!/bin/sh
+# scheduled-agent NAME DIR INSTRUCTIONS TITLE
+#
+# Starts a scheduled Claude Code agent in its own tab, named NAME, of the "scheduled-agents" Rex session: an
+# interactive session with Remote Control on (TITLE in the Claude app), working in DIR from the INSTRUCTIONS file. It
+# reports and waits, so the result can be read later in Rex or the Claude app and the conversation continued. The
+# job's previous tab is closed first: the tab named NAME, or "NAME <date>" once claude-rex-tab-sync gives it the
+# session's name (its conversation stays in `claude --resume`). Each job has a systemd user timer
+# that runs this (e.g. homelab-updates.timer); run the service, or this, by hand to start one now.
+set -eu
+[ $# -eq 4 ] || { echo "usage: scheduled-agent NAME DIR INSTRUCTIONS TITLE" >&2; exit 2; }
+name=$1 dir=$2 instructions=$3 title=$4
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+export REX_SERVER="unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rex/server.sock"
+[ -f "$instructions" ] || { echo "scheduled-agent: $instructions is missing" >&2; exit 1; }
+day=$(date +%F)
+label=scheduled-agents
+
+# zsh -i: the agent gets the full interactive environment (.shellrc: mise tools, REX_SERVER for Rexume's hooks).
+launch='exec claude --permission-mode auto -n "$1 $2" --remote-control "$3 $2" "$(cat "$4")"'
+session=$(rex ls --json --autostart=false | jq -r --arg l "$label" '.sessions[] | select(.label == $l) | .session_id' | head -1)
+if [ -z "$session" ]; then
+  rex new "$label" --window "$name" -c "$dir" --json -- zsh -ic "$launch" zsh "$name" "$day" "$title" "$instructions" >/dev/null
+else
+  for w in $(rex window ls -s "$session" --json | jq -r --arg n "$name" '.windows[] | select(.label == $n or (.label | startswith($n + " "))) | .window_id'); do
+    rex window close -s "$session" "$w"
+  done
+  rex window new -s "$session" "$name" -c "$dir" --focus=false --json -- zsh -ic "$launch" zsh "$name" "$day" "$title" "$instructions" >/dev/null
+fi
+echo "scheduled-agent: $name started for $day"
