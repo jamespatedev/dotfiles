@@ -24,6 +24,12 @@ https://app.notion.com/p/3e9485249bb58090b42ac2b17e4320e3
 - Use Notion for cross-project facts, not the local Claude Code memory folder.
 
 ## Projects
+- Cross-repo work (renames, CI/runners, shared images, scheduled agents, anything
+  touching several repos) happens in the `ops` session, started in ~/github; it
+  sends the affected repo sessions a short heads-up when it changes something
+  they depend on.
+- In a long-running session, `git pull` and skim new commits before starting a
+  new task: other sessions and the weekly agents push too.
 - In any repo, read README.md at the start of the session before doing
   anything else. Project facts live there (not in a repo CLAUDE.md), and
   project-level updates go there too.
