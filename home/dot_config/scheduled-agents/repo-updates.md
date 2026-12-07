@@ -6,8 +6,9 @@ scheduled-agents Rex session, with Remote Control on. Nobody is watching while y
 report at the end, and wait; James reads the report later and may continue this conversation.
 
 James asked for this: check all his personal GitHub repos for package and security updates, and commit and push them
-as him as long as nothing breaks. That is his standing permission for this task's commits and pushes, within the rules
-below.
+as him as long as nothing breaks, with no manual review. That is his standing permission for this task's commits,
+pushes, major-update pull requests and their merges when CI passes, and reverts of homelab updates that fail their
+deploy check, within the rules below.
 
 ## Repos
 
@@ -29,12 +30,13 @@ never in `~/github`: James's working copies there may have uncommitted work.
    (`ssh root@homelab.home docker run ...`, syncing the clone there like `~/bin/fl` does with its own path under
    `/mnt/apps/appdata/scheduled-agents/`), using the Flutter version the repo's workflows pin.
 3. Find updates: security advisories first (npm audit, pip-audit, cargo audit, govulncheck, Dependabot alerts via
-   `gh api`), then outdated packages. Apply security fixes and patch/minor/in-range updates. Do not apply major-version
-   bumps or anything needing code changes; list them in the report instead.
+   `gh api`), then outdated packages. Apply security fixes and patch/minor/in-range updates. Major-version bumps go to a
+   pull request instead (step 7), never straight to the default branch.
    **Cooldown** (supply-chain protection; hijacked releases are usually caught within days): take a version only
    once it has been public long enough, by its publish date in the registry (npm, PyPI, Go proxy, pub.dev, crates.io,
    container registry, GitHub release):
    - routine patch/minor updates: at least 7 days old;
+   - major versions: at least 14 days old (early majors often get quick fix releases);
    - security fixes: at least 2 days old;
    - no wait only for a vulnerability rated critical that is known to be exploited (CISA KEV, or the GitHub advisory
      says so); name it in the report.
@@ -50,17 +52,45 @@ never in `~/github`: James's working copies there may have uncommitted work.
 5. Commit and push to the default branch, with separate commits for security fixes and routine updates, using
    messages like "chore(deps): update X, Y (security: CVE-...)". Commit as James with the git identity configured on
    codevm; do not invent or change author name/email, and add no AI attribution lines. Never force-push or rewrite
-   history. If the push is rejected (protected branch), push a branch named deps/weekly-YYYY-MM-DD and report it; do
-   not open a pull request.
-6. Only touch dependency manifests, lockfiles, and workflow/action version pins. No releases, publishing, deploys, or
-   secret/CI credential changes.
+   history. If the push is rejected (protected branch), push a branch named deps/weekly-YYYY-MM-DD and report it.
+6. Only touch dependency manifests, lockfiles, and workflow/action version pins (step 7 can also change code). No
+   releases, publishing, deploys, or secret/CI credential changes.
+7. **Major versions: a pull request per repo, merged automatically when CI passes.** James doesn't review these; CI
+   and the checks below are the gate. On a branch `deps/major-YYYY-MM-DD` from the default branch, apply that repo's
+   major bumps (past the cooldown) and the code changes they need, following each package's migration guide or
+   changelog; keep the changes to what the upgrade requires. Run the same checks.
+   - Checks fail and you can't fix it within the upgrade: no pull request; report the major with what blocked it.
+   - Checks pass: push the branch and open a pull request (`gh pr create`), titled "chore(deps): major updates
+     (X 3 -> 4, Y 1 -> 2)", whose body lists each bump with links to its release notes or migration guide and what
+     code you changed and why. No AI attribution lines. A major-updates pull request already open for the repo:
+     update that one instead (rebase if needed; --force-with-lease to that deps/major branch only).
+   - Wait for all of its CI (`gh pr checks <pr> --watch`). All green (or the repo has no CI): merge it
+     (`gh pr merge <pr> --squash --delete-branch`). Anything red: try to fix it within the upgrade and wait again;
+     if you can't, leave the pull request open with a comment saying what fails, and report it.
+8. **Database major versions are never applied.** Postgres (and images built on it, such as Immich's or FerretDB's
+   postgres-documentdb), MariaDB/MySQL, MongoDB and similar: a major changes the data format, the new version won't
+   start on the old data, and a revert can't undo a half-done upgrade. Skip them and list them in the report (each
+   needs a migration procedure: dump, new version beside the old, restore, verify, switch). Their minor and patch
+   updates apply as usual.
 
-If a commit or push is refused by this session's permission checks, leave the change committed locally in the cache
-clone (or uncommitted if the commit was refused), list it under "Waiting for you", and go on.
+If this session's permission checks refuse a commit, push, merge or revert, leave the work in the cache clone (or the
+pull request open), list it under "Blocked by permissions" with the exact command, and go on.
+
+### Repos whose main branch deploys
+
+- **homelab**: Komodo deploys changed stacks about 5 minutes after a push to main ("Deploy on push"). After each push
+  or merge to homelab's main, check the deploy: wait up to 10 minutes, then on the server (`ssh root@homelab.home`)
+  confirm the affected stacks' containers run the new versions and are running and healthy, and that Gatus shows no
+  new failures (`http://192.168.1.7:8080/api/v1/endpoints/statuses`). If not: `git revert` your commit, push, wait for
+  Komodo to redeploy, confirm the old versions are back and healthy, and report what failed with the evidence.
+- **benchwarmer**: main builds the `:main` image, which Komodo's 03:00 auto-update puts into production. Push or merge
+  only when CI (tests and the image build) passes; incident-watch starts a triage agent if it misbehaves after.
 
 ## Report
 
-End with one short summary: Updated and pushed (repo: packages, CVEs fixed), Branches pushed, Waiting for you,
-Skipped (baseline failing or update broke something), Major/manual updates available, Access problems. If nothing
-needed attention, say so in one line. Send its first line as a Pushover notification:
-`printf '%s' "<line>" | ~/github/homelab/scripts/notify.sh "Repo updates"` (it reads the keys on the server). Then wait for James.
+End with one short summary: Updated and pushed (repo: packages, CVEs fixed), Majors merged (pull request links),
+Majors left open (CI failing, with what fails), Reverted (homelab deploys that failed their check, and why),
+Database majors skipped, Blocked by permissions, Branches pushed, Skipped (baseline failing or update broke something), Access problems. If
+nothing needed attention, say so in one line. Send its first line as a Pushover notification:
+`printf '%s' "<line>" | ~/github/homelab/scripts/notify.sh "Repo updates"` (it reads the keys on the server). Then
+stop: nothing waits on James.
