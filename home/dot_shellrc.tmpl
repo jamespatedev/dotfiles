@@ -27,6 +27,7 @@ if [ ! -d ~/.npm-global ]; then
   npm config set prefix ~/.npm-global
 fi
 export PATH=~/.npm-global/bin:$PATH
+export NPM_CONFIG_UPDATE_NOTIFIER=false # npm comes with Node from mise; upgrading npm on its own would only shadow it
 
 #go
 export PATH="$HOME/go/bin:$PATH"

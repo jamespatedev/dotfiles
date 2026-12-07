@@ -4,8 +4,8 @@ idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
 # Core tools
-node = "24"
-python = "3.13"
+node = "lts" # newest LTS line; repos with .nvmrc or .node-version keep their own
+python = "latest" # projects get theirs from uv (.python-version, requires-python)
 go = "latest"
 chezmoi = "latest"
 
