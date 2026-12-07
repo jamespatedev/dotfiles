@@ -76,6 +76,12 @@ never in `~/github`: James's working copies there may have uncommitted work.
 If this session's permission checks refuse a commit, push, merge or revert, leave the work in the cache clone (or the
 pull request open), list it under "Blocked by permissions" with the exact command, and go on.
 
+**Last: bring James's working copies up to date.** For each repo you pushed to or merged into, if `~/github/<repo>`
+(or `~/github-personal/<repo>`) exists, is on the default branch and its `origin` is that repo: `git -C <dir> pull
+--ff-only`. Nothing else: no stash, reset, merge or rebase, and never on another branch. Git refuses by itself when
+James has unpushed commits there or uncommitted edits to a file the update changed; then leave it and list it in the
+report ("~/github/<repo> not updated: <reason>").
+
 ### Repos whose main branch deploys
 
 - **homelab**: Komodo deploys changed stacks about 5 minutes after a push to main ("Deploy on push"). After each push
@@ -90,7 +96,7 @@ pull request open), list it under "Blocked by permissions" with the exact comman
 
 End with one short summary: Updated and pushed (repo: packages, CVEs fixed), Majors merged (pull request links),
 Majors left open (CI failing, with what fails), Reverted (homelab deploys that failed their check, and why),
-Database majors skipped, Blocked by permissions, Branches pushed, Skipped (baseline failing or update broke something), Access problems. If
+Database majors skipped, Blocked by permissions, Working copies not updated, Branches pushed, Skipped (baseline failing or update broke something), Access problems. If
 nothing needed attention, say so in one line. Send its first line as a Pushover notification:
 `printf '%s' "<line>" | ~/github/homelab/scripts/notify.sh "Repo updates"` (it reads the keys on the server). Then
 stop: nothing waits on James.
