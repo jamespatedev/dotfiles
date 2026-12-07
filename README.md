@@ -21,14 +21,14 @@ enabled by `run_onchange_after_rex-startup.sh`), Rexume reopens the Claude sessi
 ./setup/mac.sh   # Homebrew, mise (into ~/.local/bin), then chezmoi init --apply
 ```
 
-`chezmoi init` asks once: work (IBM) machine? and, if so, your IBM git email.
+`chezmoi init` asks once for the machine type, personal, work (IBM) or runner, and for work, your IBM git email.
 
 mise is always installed with its own installer into `~/.local/bin`, never through brew: `.shellrc` activates that
 copy and `mise self-update` only works on it. Brew holds only what mise can't install: Mac apps (casks) listed in
 `home/run_onchange_after_brew-bundle.sh.tmpl`, installed by `brew bundle` whenever that list changes, plus rexume
 from its own script.
 
-**Work (IBM) Mac:** answer yes to "Work (IBM) machine". IBM GitHub signs in through the gh CLI, IBM commits use
+**Work (IBM) Mac:** choose `work` as the machine type. IBM GitHub signs in through the gh CLI, IBM commits use
 the IBM email, and Claude gets the work instructions. Personal repos (`~/github-personal/`, `~/github/`) still go
 over SSH with the personal 1Password agent (github.com only), as on the personal Mac; no GitHub token or vault
 loading. After `chezmoi apply`:
@@ -43,10 +43,10 @@ task gh:refresh    # sign in again to github.ibm.com and ibm.ghe.com in the brow
 The work Mac also gets IBM's Vault Radar git hooks (no-ops where `/opt/vault-radar` is missing), and chezmoi keeps
 `~/.ibm` (IBM Cloud credentials for direnv; never stored here) at 700/600 on every apply.
 
-**Build runner (the Mac mini running GitHub Actions jobs):** answer no to "Work (IBM) machine", then yes to "Build
-runner". Jobs run as this user, so it gets the shell, editor, mise tools and git config but no personal secrets: no
-`.1password-personal` or GitHub token helper, no 1Password SSH agent or CLI, no 1Password aliases, and no Claude
-instructions. Xcode, the runner and the jobs' brew tools are set up separately (not by chezmoi).
+**Build runner (the Mac mini running GitHub Actions jobs):** choose `runner` as the machine type. Jobs run as this
+user, so it gets the shell, editor, mise tools and git config but no personal secrets: no `.1password-personal` or
+GitHub token helper, no 1Password SSH agent or CLI, no 1Password aliases, and no Claude instructions. Xcode, the
+runner and the jobs' brew tools are set up separately (not by chezmoi).
 
 Claude Code's global instructions (`~/.claude/CLAUDE.md`) come from `home/.chezmoitemplates/`: `claude-work.md` on
 the work Mac, `claude-personal.md` everywhere else. Edit those files (not `dot_claude/CLAUDE.md.tmpl`, which only
