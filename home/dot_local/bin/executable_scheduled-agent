@@ -2,11 +2,12 @@
 # scheduled-agent NAME DIR INSTRUCTIONS TITLE
 #
 # Starts a scheduled Claude Code agent in its own tab, named NAME, of the "scheduled-agents" Rex session: an
-# interactive session with Remote Control on (TITLE in the Claude app), working in DIR from the INSTRUCTIONS file. It
-# reports and waits, so the result can be read later in Rex or the Claude app and the conversation continued. The
-# job's previous tab is closed first: the tab named NAME, or "NAME <date>" once claude-rex-tab-sync gives it the
-# session's name (its conversation stays in `claude --resume`). Each job has a systemd user timer
-# that runs this (e.g. homelab-updates.timer); run the service, or this, by hand to start one now.
+# interactive session working in DIR from the INSTRUCTIONS file, listed in the Claude app as "NAME <date>" (Remote
+# Control comes from its "for all sessions" setting). It reports and waits, so the result can be read later in Rex or
+# the Claude app and the conversation continued. The job's previous tab is closed first: the tab named NAME, or
+# "NAME <date>" once claude-rex-tab-sync gives it the session's name (its conversation stays in `claude --resume`).
+# Each job has a systemd user timer that runs this (e.g. homelab-updates.timer); run the service, or this, by hand to
+# start one now. TITLE is kept for the callers but no longer shown anywhere.
 set -eu
 [ $# -eq 4 ] || { echo "usage: scheduled-agent NAME DIR INSTRUCTIONS TITLE" >&2; exit 2; }
 name=$1 dir=$2 instructions=$3 title=$4
@@ -17,7 +18,9 @@ day=$(date +%F)
 label=scheduled-agents
 
 # zsh -i: the agent gets the full interactive environment (.shellrc: mise tools, REX_SERVER for Rexume's hooks).
-launch='exec claude --permission-mode auto -n "$1 $2" --remote-control "$3 $2" "$(cat "$4")"'
+# Remote Control comes from Claude Code's "Remote Control for all sessions" setting (remoteControlAtStartup), as for
+# every other session, so the Claude app lists this one like the rest, by its session name "NAME <date>".
+launch='exec claude --permission-mode auto -n "$1 $2" "$(cat "$4")"'
 session=$(rex ls --json --autostart=false | jq -r --arg l "$label" '.sessions[] | select(.label == $l) | .session_id' | head -1)
 if [ -z "$session" ]; then
   rex new "$label" --window "$name" -c "$dir" --json -- zsh -ic "$launch" zsh "$name" "$day" "$title" "$instructions" >/dev/null

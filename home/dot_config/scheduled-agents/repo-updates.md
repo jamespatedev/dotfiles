@@ -12,8 +12,10 @@ deploy check, within the rules below.
 
 ## Repos
 
-All repos of `gh repo list jamespatedev --limit 200` and `gh repo list abyssalapp --limit 200`, archived ones excluded.
-Never any IBM repo (they have their own task).
+All repos of `gh repo list jamespatedev --source --no-archived --limit 200` and the same for `abyssalapp`: repos James
+owns, not forks or archived ones. Never any IBM repo, and never a repo he only contributes to. Also skip
+jamespatedev/winnow: the Export workflow in jamespatedev/winnow-desktop regenerates it on each release, so its
+dependencies are updated in winnow-desktop.
 
 This session starts in ~/github, where James's working copies are, so you can read them for context (READMEs,
 how each repo builds); don't change anything there. Work in fresh clones under `~/.cache/scheduled-agents/repo-updates/<owner>/<repo>` (delete and re-clone each run),
