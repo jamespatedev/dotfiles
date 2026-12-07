@@ -5,4 +5,4 @@ Wants=rex.service
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/scheduled-agent repo-updates %h %h/.config/scheduled-agents/repo-updates.md "Repo updates"
+ExecStart=%h/.local/bin/scheduled-agent repo-updates %h/github %h/.config/scheduled-agents/repo-updates.md "Repo updates"

@@ -14,7 +14,8 @@ below.
 All repos of `gh repo list jamespatedev --limit 200` and `gh repo list abyssalapp --limit 200`, archived ones excluded.
 Never any IBM repo (they have their own task).
 
-Work in fresh clones under `~/.cache/scheduled-agents/repo-updates/<owner>/<repo>` (delete and re-clone each run),
+This session starts in ~/github, where James's working copies are, so you can read them for context (READMEs,
+how each repo builds); don't change anything there. Work in fresh clones under `~/.cache/scheduled-agents/repo-updates/<owner>/<repo>` (delete and re-clone each run),
 never in `~/github`: James's working copies there may have uncommitted work.
 
 ## For each repo
