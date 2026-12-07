@@ -6,8 +6,13 @@
        into GitHub with the gh CLI and skips everything personal: 1Password, the GitHub token, Claude instructions. */ -}}
 {{- $work := promptBoolOnce . "work" "Work (IBM) machine" false -}}
 {{- $ibmEmail := "" -}}
+{{- $runner := false -}}
 {{- if $work -}}
 {{-   $ibmEmail = promptStringOnce . "ibmEmail" "IBM git email" -}}
+{{- else -}}
+{{- /* A build runner (the Mac mini running GitHub Actions jobs): the shell, editor and tools, but no personal
+       secrets, since every job runs as this user: no 1Password, GitHub token, SSH agent or Claude instructions. */ -}}
+{{-   $runner = promptBoolOnce . "runner" "Build runner (no secrets)" false -}}
 {{- end -}}
 
 sourceDir = "{{ .chezmoi.sourceDir }}"
@@ -15,4 +20,5 @@ sourceDir = "{{ .chezmoi.sourceDir }}"
 [data]
   ostype = "{{ $ostype }}"
   work = {{ $work }}
+  runner = {{ $runner }}
   ibmEmail = {{ $ibmEmail | quote }}

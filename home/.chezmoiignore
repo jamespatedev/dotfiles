@@ -1,6 +1,8 @@
 # Ignore platform-specific files
 {{- if ne .ostype "linux" }}
 .config/gnome-terminal.conf
+.config/systemd
+.local/bin/rex-refresh
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
 Library
@@ -10,4 +12,11 @@ Library
 {{- if get . "work" }}
 .1password-personal
 .config/git/git-credential-github-token
+{{- end }}
+
+{{- /* A build runner: no personal secrets (jobs run as this user) and no Claude instructions. */}}
+{{- if get . "runner" }}
+.1password-personal
+.config/git/git-credential-github-token
+.claude
 {{- end }}

@@ -1,0 +1,18 @@
+#!/bin/sh
+{{- if eq .ostype "linux" }}
+# The Rex server comes back by itself after the machine restarts: user services run without anyone logging in
+# (lingering), the socket answers the first connection, and the server starts at boot so rexume reopens the Claude
+# sessions straight away instead of when someone next connects. Only where `rex` is installed (the dev VM).
+# rex-refresh: {{ include "dot_config/systemd/user/rex-refresh.timer" | sha256sum }}
+set -eu
+command -v rex >/dev/null 2>&1 || exit 0
+if ! loginctl show-user "$USER" -p Linger 2>/dev/null | grep -q '=yes'; then
+  loginctl enable-linger "$USER" 2>/dev/null || echo "Rex at boot: run 'sudo loginctl enable-linger $USER'"
+fi
+systemctl --user enable rex.socket rex.service >/dev/null 2>&1 || true
+# Sunday 04:30: restart the server if Rex was upgraded (~/.local/bin/rex-refresh). Enabled only, never run here.
+systemctl --user daemon-reload
+systemctl --user enable rex-refresh.timer >/dev/null 2>&1 || true
+systemctl --user start rex-refresh.timer >/dev/null 2>&1 || true
+echo "Rex starts at boot (rex.socket, rex.service enabled); rex-refresh.timer restarts it on Sundays after upgrades"
+{{- end }}

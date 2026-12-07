@@ -58,8 +58,9 @@
 [hook "ciso-vr-prepush"]
   event = pre-push
   command = [ ! -d /opt/vault-radar ] && exit 0 || exec sh /opt/vault-radar/hooks.d/confighook/pre-push
-{{- else }}
-# A personal access token from 1Password ($GITHUB_TOKEN, see .1password-personal).
+{{- else if not (get . "runner") }}
+# A personal access token from 1Password ($GITHUB_TOKEN, see .1password-personal). Not on a build runner: its jobs
+# bring their own token.
 [credential "https://github.com"]
   helper = !~/.config/git/git-credential-github-token
 {{- end }}

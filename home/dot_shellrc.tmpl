@@ -133,8 +133,8 @@ alias ll='lsd -l'
 alias lt='lsd --tree'
 alias vm='ssh james@code.home'
 
-{{/* Personal shortcuts (the personal 1Password vault, personal project sessions): not on the work Mac. */ -}}
-{{ if not (get . "work") -}}
+{{/* Personal shortcuts (the personal 1Password vault, personal project sessions): not on the work Mac or a build runner. */ -}}
+{{ if not (or (get . "work") (get . "runner")) -}}
 #1password
 alias 1l='eval $(op signin --account my.1password.com)'
 alias 1r="op run --no-masking --env-file=$HOME/.1password-personal --"
@@ -165,6 +165,12 @@ task() {
   esac
 }
 alias tg='task -g'  # any global task, from any folder: tg gh, tg --list
+
+#rex: panes get REX_BLOCK but not REX_SERVER, and without it `rexume report` (Claude Code's hooks) can't record which
+#conversation a pane holds, so nothing reopens after a reboot. The server's own socket, when this is a Rex pane.
+if [ -n "${REX_BLOCK:-}" ] && [ -z "${REX_SERVER:-}" ] && [ -S "${XDG_RUNTIME_DIR:-/nonexistent}/rex/server.sock" ]; then
+  export REX_SERVER="unix://$XDG_RUNTIME_DIR/rex/server.sock"
+fi
 
 #chezmoi
 alias dsync='task -d "$(chezmoi source-path)/.." sync'

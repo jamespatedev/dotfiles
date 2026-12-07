@@ -1,0 +1,10 @@
+#!/bin/sh
+# Restarts the Rex server when Rex was upgraded after it started (apt installs the new version, but the running server
+# keeps the old one until it restarts). Rexume reopens the Claude sessions. Run weekly by rex-refresh.timer.
+systemctl --user is-active --quiet rex.service || exit 0
+started=$(systemctl --user show rex.service -p ExecMainStartTimestamp --value)
+[ -n "$started" ] || exit 0
+if [ "$(stat -c %Y /usr/bin/rex)" -gt "$(date -d "$started" +%s)" ]; then
+  echo "Rex was upgraded since $started: restarting the server"
+  systemctl --user restart rex.service
+fi

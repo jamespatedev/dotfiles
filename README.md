@@ -10,6 +10,11 @@ Personal dotfiles managed with [Chezmoi](https://chezmoi.io) and [Mise](https://
 ./setup/linux-vm.sh
 ```
 
+Weekly upkeep (once, with sudo): `sudo ./setup/vm-maintenance.sh` adds Rex's apt repo to unattended-upgrades and
+reboots on Sundays at 04:00 only when an update needs it. Rex comes back by itself (`rex.socket` and `rex.service`
+enabled by `run_onchange_after_rex-startup.sh`), Rexume reopens the Claude sessions, and the user timer
+`rex-refresh.timer` (Sundays 04:30) restarts the Rex server when Rex was upgraded but no reboot happened.
+
 ### Mac
 
 ```bash
@@ -37,6 +42,11 @@ task gh:refresh    # sign in again to github.ibm.com and ibm.ghe.com in the brow
 
 The work Mac also gets IBM's Vault Radar git hooks (no-ops where `/opt/vault-radar` is missing), and chezmoi keeps
 `~/.ibm` (IBM Cloud credentials for direnv; never stored here) at 700/600 on every apply.
+
+**Build runner (the Mac mini running GitHub Actions jobs):** answer no to "Work (IBM) machine", then yes to "Build
+runner". Jobs run as this user, so it gets the shell, editor, mise tools and git config but no personal secrets: no
+`.1password-personal` or GitHub token helper, no 1Password SSH agent or CLI, no 1Password aliases, and no Claude
+instructions. Xcode, the runner and the jobs' brew tools are set up separately (not by chezmoi).
 
 Claude Code's global instructions (`~/.claude/CLAUDE.md`) come from `home/.chezmoitemplates/`: `claude-work.md` on
 the work Mac, `claude-personal.md` everywhere else. Edit those files (not `dot_claude/CLAUDE.md.tmpl`, which only

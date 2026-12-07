@@ -1,6 +1,6 @@
 {{- /* The personal 1Password SSH agent: for everything on the personal Mac; on the work Mac only for github.com
-       (personal repos) and the homelab, so IBM's SSH keys and hosts are left alone. */ -}}
-{{- if eq .ostype "mac" }}
+       (personal repos) and the homelab, so IBM's SSH keys and hosts are left alone; on a build runner not at all. */ -}}
+{{- if and (eq .ostype "mac") (not (get . "runner")) }}
 {{-   if get . "work" }}
 Host github.com code.home homelab.home
 {{-   else }}

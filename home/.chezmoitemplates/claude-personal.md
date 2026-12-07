@@ -36,7 +36,7 @@ https://app.notion.com/p/3e9485249bb58090b42ac2b17e4320e3
 ## Core (always true, no need to fetch)
 - James: Senior Manager at IBM (SEO, GEO/AEO, AI chat, content automation), Brooklyn.
 - Codes in Go and TypeScript/Svelte; Python via uv. Primary machine: M4 MacBook Air; dotfiles via chezmoi.
-- Homelab: Unraid + Komodo + Traefik, UniFi (UDM SE), repo jamesfpate/homelab.
+- Homelab: Unraid + Komodo + Traefik, UniFi (UDM SE), repo jamespatedev/homelab.
 - Wants direct, terse, specific answers. Push back when reasoning is weak; no deference or hype.
 - Work AI tools are limited to IBM-approved paths; don't assume personal tooling applies to work.
 

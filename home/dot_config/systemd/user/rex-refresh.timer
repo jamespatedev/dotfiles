@@ -1,0 +1,8 @@
+[Unit]
+Description=Sunday 04:30: restart the Rex server if Rex was upgraded (after the 04:00 reboot-if-needed)
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30
+
+[Install]
+WantedBy=timers.target

@@ -7,8 +7,8 @@ set -euo pipefail
 command -v brew >/dev/null || { echo "brew not found: run setup/mac.sh first" >&2; exit 1; }
 brew bundle install --file=- <<'BREWFILE'
 cask "keepingyouawake"
-{{- if not (get . "work") }}
-# 1Password CLI: .shellrc loads GITHUB_TOKEN with it (op inject, .1password-personal). Not on the work Mac.
+{{- if not (or (get . "work") (get . "runner")) }}
+# 1Password CLI: .shellrc loads GITHUB_TOKEN with it (op inject, .1password-personal). Not on the work Mac or a runner.
 cask "1password-cli"
 {{- end }}
 BREWFILE

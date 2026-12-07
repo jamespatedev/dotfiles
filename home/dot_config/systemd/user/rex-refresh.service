@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart the Rex server if Rex was upgraded
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/rex-refresh
