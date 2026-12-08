@@ -1,0 +1,21 @@
+#!/bin/sh
+# Adds claude-local-notes (~/.local/bin; shows a session the repo's open .local/ feature notes and other repos' open
+# notes that mention it) to Claude Code's SessionStart hooks on every machine. settings.json isn't managed by chezmoi
+# (Claude Code and rexume write to it too), so this merges the hook in place, replacing any older entry for it, and
+# leaves everything else alone; safe to rerun.
+set -eu
+export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
+command -v jq >/dev/null 2>&1 || { echo "claude-local-notes: jq not found, hook not added" >&2; exit 0; }
+
+settings="$HOME/.claude/settings.json"
+cmd='"$HOME/.local/bin/claude-local-notes"'
+mkdir -p "$HOME/.claude"
+[ -s "$settings" ] || echo '{}' >"$settings"
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+jq --arg cmd "$cmd" '
+  .hooks.SessionStart = ([.hooks.SessionStart[]? | select(any(.hooks[]?; .command | test("claude-local-notes")) | not)]
+    + [{hooks: [{type: "command", command: $cmd, timeout: 5}]}])
+' "$settings" >"$tmp"
+cmp -s "$tmp" "$settings" || cat "$tmp" >"$settings"

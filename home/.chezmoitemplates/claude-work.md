@@ -12,7 +12,7 @@ This is the IBM work Mac. This file is in a public dotfiles repo: keep it free o
 - Follow each repo's own contribution and commit conventions.
 - Never create CLAUDE.md files or .claude files or directories in a repo.
 - Put notes and plans in a .local directory at the repo root: one .md file per plan, and notes on the project as a
-  whole in .local/AGENTS.md.
+  whole in .local/AGENTS.md. The `claude-local-notes` hook lists the open ones at session start.
 
 ## Secrets
 - Never print a secret into the transcript. Never source, `cat`, `diff`, `awk` or plain-`grep` a

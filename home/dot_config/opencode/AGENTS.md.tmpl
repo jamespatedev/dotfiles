@@ -1,0 +1,7 @@
+{{- /* OpenCode's global rules: the same text as Claude Code's ~/.claude/CLAUDE.md (both from .chezmoitemplates), so
+       the two agents follow one set of instructions without relying on OpenCode's CLAUDE.md fallback. */ -}}
+{{- if get . "work" -}}
+{{ include ".chezmoitemplates/claude-work.md" }}
+{{- else -}}
+{{ include ".chezmoitemplates/claude-personal.md" }}
+{{- end -}}

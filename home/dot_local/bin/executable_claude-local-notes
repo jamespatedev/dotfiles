@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Claude Code SessionStart hook: put the open feature notes (.local/*.md, not .local/complete/) in front of the session.
+
+In a repo: this repo's open notes (title + first Status line), then open notes in sibling repos that mention this
+repo by folder or GitHub name, or list it on a `Related:` line. In the repos folder itself (e.g. ~/github, the ops
+session): one line per repo with open notes. Prints nothing when there is nothing to show.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+MAX_CHARS = 6000
+
+
+def git(cwd, *args):
+    try:
+        return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=3).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def open_notes(repo: Path):
+    d = repo / ".local"
+    return sorted(p for p in d.glob("*.md") if p.is_file()) if d.is_dir() else []
+
+
+def summary(p: Path):
+    try:
+        text = p.read_text(errors="replace")
+    except OSError:
+        return p.stem, ""
+    title = next((l[2:].strip() for l in text.splitlines() if l.startswith("# ")), p.stem)
+    status = ""
+    m = re.search(r"^##\s+Status[^\n]*\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+    if m:
+        lines = [l.strip() for l in m.group(1).splitlines() if l.strip()]
+        todo = next((l for l in lines if l.lstrip("-* ").startswith("[ ]")), None)
+        status = (todo or (lines[0] if lines else "")).strip(" -*\t")
+    return title, status[:200]
+
+
+def names_for(repo: Path):
+    names = {repo.name}
+    url = git(repo, "remote", "get-url", "origin")
+    m = re.search(r"[/:]([^/]+?)(?:\.git)?$", url)
+    if m:
+        names.add(m.group(1))
+    return {n.lower() for n in names if len(n) >= 3}
+
+
+def mentions(p: Path, names):
+    try:
+        text = p.read_text(errors="replace").lower()
+    except OSError:
+        return False
+    return any(re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", text) for n in names)
+
+
+def repos_in(base: Path):
+    try:
+        return sorted(d for d in base.iterdir() if d.is_dir() and (d / ".git").exists())
+    except OSError:
+        return []
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+    except ValueError:
+        data = {}
+    cwd = Path(data.get("cwd") or os.getcwd())
+    top = git(cwd, "rev-parse", "--show-toplevel")
+    out = []
+
+    if top:
+        repo = Path(top)
+        own = open_notes(repo)
+        if own:
+            out.append(f"Open feature notes in {repo.name}/.local/ (read the relevant one before working on it):")
+            for p in own:
+                title, status = summary(p)
+                out.append(f"- .local/{p.name}: {title}" + (f" | Status: {status}" if status else ""))
+        names = names_for(repo)
+        related = []
+        for other in repos_in(repo.parent):
+            if other == repo:
+                continue
+            for p in open_notes(other):
+                if mentions(p, names):
+                    related.append(f"- ../{other.name}/.local/{p.name}: {summary(p)[0]}")
+        if related:
+            out.append(f"Open notes in other repos that mention {repo.name}:")
+            out += related
+    else:
+        rows = []
+        for r in repos_in(cwd):
+            notes = open_notes(r)
+            if notes:
+                rows.append(f"- {r.name}: {len(notes)} ({', '.join(p.stem for p in notes)})")
+        if rows:
+            out.append(f"Repos under {cwd} with open feature notes (.local/*.md):")
+            out += rows
+
+    if not out:
+        return
+    text = "\n".join(out)
+    if len(text) > MAX_CHARS:
+        text = text[:MAX_CHARS] + "\n[truncated]"
+    json.dump({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}, sys.stdout)
+
+
+if __name__ == "__main__":
+    main()

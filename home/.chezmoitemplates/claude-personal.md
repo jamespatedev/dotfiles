@@ -36,7 +36,10 @@ https://app.notion.com/p/3e9485249bb58090b42ac2b17e4320e3
 - Feature work:
   - Starting a new feature → create `.local/<feature-name>.md` in the repo with
     goal, decisions, status and next steps. Keep it updated as work progresses.
-  - At the start of a session, check `.local/` for in-progress features.
+  - At the start of a session, check `.local/` for in-progress features (the
+    `claude-local-notes` SessionStart hook lists them, plus other repos' open
+    notes that mention this repo). A note spanning repos lives where most of
+    the work is; name the other repos in it, or add a `Related:` line.
   - Feature done → move it to `.local/complete/<feature-name>_mm_dd_yy.md`.
 
 ## Core (always true, no need to fetch)

@@ -50,7 +50,17 @@ runner and the jobs' brew tools are set up separately (not by chezmoi).
 
 Claude Code's global instructions (`~/.claude/CLAUDE.md`) come from `home/.chezmoitemplates/`: `claude-work.md` on
 the work Mac, `claude-personal.md` everywhere else. Edit those files (not `dot_claude/CLAUDE.md.tmpl`, which only
-picks one); this repo is public, so the work file stays generic.
+picks one); this repo is public, so the work file stays generic. OpenCode's global rules
+(`~/.config/opencode/AGENTS.md`) are rendered from the same files, so both agents follow one set of instructions.
+
+Two agent hooks, shared by Claude Code and OpenCode (scripts in `home/dot_local/bin/`):
+- `claude-secrets-guard` refuses Bash/Read calls that would print a `.env`, key or credentials file.
+- `claude-local-notes` gives each session its repo's open `.local/` feature notes, plus other repos' open notes that
+  mention it.
+
+Claude Code runs them from `~/.claude/settings.json`, which chezmoi doesn't manage (Claude Code writes to it), so
+`run_onchange_after_claude-*.sh.tmpl` merge the hook entries in with `jq`. OpenCode runs them through the plugin
+`home/dot_config/opencode/plugins/agent-guards.ts`.
 
 The answers live in `~/.config/chezmoi/chezmoi.toml` on that machine, not in this (public) repo. Personal machines
 keep the 1Password-backed token (`GITHUB_TOKEN`, `.1password-personal`).
