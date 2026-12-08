@@ -31,7 +31,7 @@ def summary(p: Path):
     try:
         text = p.read_text(errors="replace")
     except OSError:
-        return p.stem, ""
+        return p.stem, "", False
     title = next((l[2:].strip() for l in text.splitlines() if l.startswith("# ")), p.stem)
     status = ""
     m = re.search(r"^##\s+Status[^\n]*\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
@@ -39,7 +39,17 @@ def summary(p: Path):
         lines = [l.strip() for l in m.group(1).splitlines() if l.strip()]
         todo = next((l for l in lines if l.lstrip("-* ").startswith("[ ]")), None)
         status = (todo or (lines[0] if lines else "")).strip(" -*\t")
-    return title, status[:200]
+    return title, status[:200], looks_finished(text, m.group(1) if m else "")
+
+
+def looks_finished(text, status_block):
+    """A note that says it's done, or whose checklist is all ticked, probably belongs in .local/complete/."""
+    first = next((l.strip(" -*\t") for l in status_block.splitlines() if l.strip()), "")
+    if re.match(r"(?i)(done|complete[d]?|finished|shipped)\b", first):
+        return True
+    ticked = len(re.findall(r"^\s*[-*]\s*\[[xX]\]", text, re.M))
+    open_ = len(re.findall(r"^\s*[-*]\s*\[ \]", text, re.M))
+    return ticked > 0 and open_ == 0
 
 
 def names_for(repo: Path):
@@ -81,8 +91,12 @@ def main():
         if own:
             out.append(f"Open feature notes in {repo.name}/.local/ (read the relevant one before working on it):")
             for p in own:
-                title, status = summary(p)
-                out.append(f"- .local/{p.name}: {title}" + (f" | Status: {status}" if status else ""))
+                title, status, done = summary(p)
+                out.append(
+                    f"- .local/{p.name}: {title}"
+                    + (f" | Status: {status}" if status else "")
+                    + (" [looks finished: if so, move it to .local/complete/<name>_mm_dd_yy.md]" if done else "")
+                )
         names = names_for(repo)
         related = []
         for other in repos_in(repo.parent):
