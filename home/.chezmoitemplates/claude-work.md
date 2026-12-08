@@ -14,6 +14,14 @@ This is the IBM work Mac. This file is in a public dotfiles repo: keep it free o
 - Put notes and plans in a .local directory at the repo root: one .md file per plan, and notes on the project as a
   whole in .local/AGENTS.md.
 
+## Secrets
+- Never print a secret into the transcript. Never source, `cat`, `diff`, `awk` or plain-`grep` a
+  secrets file (`.env`, keys, credentials), locally or over SSH: parse errors and diffs echo lines.
+- To use one value: `v=$(grep -m1 '^NAME=' FILE | cut -d= -f2-)`, without echoing it. To check
+  one, print only a property (set or not, length, quoted, HTTP status).
+- If a secret does get printed, say so at once and name it so it can be rotated.
+- `~/.local/bin/claude-secrets-guard` (PreToolUse hook) enforces most of this.
+
 ## Git
 - Never make commits to any repo; I do all commits.
 - Never add Claude as co-author or add AI attribution lines (Co-Authored-By, Claude-Session, "Generated with

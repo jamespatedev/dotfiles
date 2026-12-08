@@ -47,6 +47,14 @@ https://app.notion.com/p/3e9485249bb58090b42ac2b17e4320e3
 - No "hire a licensed electrician/plumber/contractor" or permit/code caveats unless asked; give the practical how-to.
 - Work AI tools are limited to IBM-approved paths; don't assume personal tooling applies to work.
 
+## Secrets
+- Never print a secret into the transcript. Never source, `cat`, `diff`, `awk` or plain-`grep` a
+  secrets file (`.env`, keys, credentials), locally or over SSH: parse errors and diffs echo lines.
+- To use one value: `v=$(grep -m1 '^NAME=' FILE | cut -d= -f2-)`, without echoing it. To check
+  one, print only a property (set or not, length, quoted, HTTP status).
+- If a secret does get printed, say so at once and name it so it can be rotated.
+- `~/.local/bin/claude-secrets-guard` (PreToolUse hook) enforces most of this.
+
 ## Git
 - Always ask before committing or pushing.
 - Never add Claude as co-author or add AI attribution lines (Co-Authored-By,
