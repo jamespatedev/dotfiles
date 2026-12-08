@@ -125,7 +125,7 @@ fi
 echo ""
 echo "→ Importing SSH keys from GitHub..."
 mkdir -p ~/.ssh
-curl -sL https://github.com/jamesfpate.keys >> ~/.ssh/authorized_keys
+curl -sL https://github.com/jamespatedev.keys >> ~/.ssh/authorized_keys
 sort -u -o ~/.ssh/authorized_keys ~/.ssh/authorized_keys
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
