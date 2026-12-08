@@ -1,0 +1,27 @@
+#!/bin/sh
+# agent-done [SUMMARY]
+#
+# For a scheduled agent (scheduled-agent, e.g. an incident triage agent) that has finished: logs SUMMARY and closes
+# the agent's own tab in the "scheduled-agents" Rex session after a short delay, so this command returns before the
+# tab (and the Claude session in it) goes. The conversation is kept: `claude --resume` or the Claude app reopen it.
+# Refuses outside that Rex session, so it can't close a tab someone is working in.
+set -eu
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+export REX_SERVER="${REX_SERVER:-unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rex/server.sock}"
+delay=${AGENT_DONE_DELAY:-15}
+
+[ -n "${REX_BLOCK:-}" ] || { echo "agent-done: not in a Rex pane (REX_BLOCK unset)" >&2; exit 1; }
+info=$(rex block inspect "$REX_BLOCK" --json)
+session=$(printf '%s' "$info" | jq -r '.session_id')
+window=$(printf '%s' "$info" | jq -r '.block.window_id')
+label=$(rex ls --json --autostart=false | jq -r --arg s "$session" '.sessions[] | select(.session_id == $s) | .label')
+[ "$label" = scheduled-agents ] || { echo "agent-done: only for scheduled-agents tabs (this is \"$label\")" >&2; exit 1; }
+name=$(rex window ls -s "$session" --json | jq -r --arg w "$window" '.windows[] | select(.window_id == $w) | .label')
+
+log=${XDG_STATE_HOME:-$HOME/.local/state}/scheduled-agents/done.log
+mkdir -p "$(dirname "$log")"
+printf '%s %s: %s\n' "$(date '+%F %T')" "$name" "${1:-done}" >>"$log"
+
+# Detached, so the tab closes after this command (and the agent's turn) has returned.
+nohup sh -c 'sleep "$1"; rex window close -s "$2" "$3"' sh "$delay" "$session" "$window" >/dev/null 2>&1 &
+echo "agent-done: closing tab \"$name\" in ${delay}s (conversation stays in claude --resume)"

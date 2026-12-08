@@ -62,6 +62,9 @@ Claude Code runs them from `~/.claude/settings.json`, which chezmoi doesn't mana
 `run_onchange_after_claude-*.sh.tmpl` merge the hook entries in with `jq`. OpenCode runs them through the plugin
 `home/dot_config/opencode/plugins/agent-guards.ts`.
 
+`agent-done` (`home/dot_local/bin/`) lets a scheduled agent close its own tab when it's finished (incident triage
+agents call it after "Resolved"/"Fixed"); it refuses outside the `scheduled-agents` Rex session.
+
 The answers live in `~/.config/chezmoi/chezmoi.toml` on that machine, not in this (public) repo. Personal machines
 keep the 1Password-backed token (`GITHUB_TOKEN`, `.1password-personal`).
 
