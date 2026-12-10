@@ -7,6 +7,9 @@
   "session": {
     "sidebar": "hide"
   },
+  "tabs": {
+    "mode": "off"
+  },
   "keybinds": {
     "leader": "ctrl+x",
     "app.exit": "ctrl+c,ctrl+d,<leader>q",

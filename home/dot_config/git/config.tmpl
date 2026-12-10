@@ -53,15 +53,20 @@
   helper =
   helper = !\"$HOME/.local/share/mise/shims/gh\" auth git-credential
 
-# IBM CISO Vault Radar secret scanning; each hook is a no-op where /opt/vault-radar is not installed. Kept here
-# because chezmoi owns this file, so anything its installer wrote here would be lost on the next apply.
+# IBM CISO Vault Radar secret scanning, copied verbatim from what the MDM installer writes (each hook is a no-op where
+# /opt/vault-radar is not installed). Kept here because chezmoi owns this file, so anything the installer wrote here
+# would be lost on the next apply. If the installer changes these, `chezmoi diff` shows it: re-copy the blocks.
 [hook "ciso-vr"]
-  event = pre-commit
-  command = [ ! -d /opt/vault-radar ] && exit 0 || exec sh /opt/vault-radar/hooks.d/confighook/pre-commit
+	event = pre-commit
+	command = [ -f /opt/vault-radar/.uninstall-receipt ] && [ ! -e /opt/vault-radar/.installed-state ] && exit 0 || [ ! -d /opt/vault-radar/./hooks.d ] && exit 0 || [ ! -r /opt/vault-radar/./hooks.d/confighook/pre-commit ] && echo 'Block Secrets could not run its pre-commit check: its managed entry is missing, so the command was let through. The next MDM converge repairs it. Reference: VR-404' >&2 || [ ! -r /opt/vault-radar/./hooks.d/confighook/pre-commit ] && exit 0 || exec sh /opt/vault-radar/./hooks.d/confighook/pre-commit
 
 [hook "ciso-vr-prepush"]
-  event = pre-push
-  command = [ ! -d /opt/vault-radar ] && exit 0 || exec sh /opt/vault-radar/hooks.d/confighook/pre-push
+	event = pre-push
+	command = [ -f /opt/vault-radar/.uninstall-receipt ] && [ ! -e /opt/vault-radar/.installed-state ] && exit 0 || [ ! -d /opt/vault-radar/./hooks.d ] && exit 0 || [ ! -r /opt/vault-radar/./hooks.d/confighook/pre-push ] && echo 'Block Secrets could not run its pre-push check: its managed entry is missing, so the command was let through. The next MDM converge repairs it. Reference: VR-404' >&2 || [ ! -r /opt/vault-radar/./hooks.d/confighook/pre-push ] && exit 0 || exec sh /opt/vault-radar/./hooks.d/confighook/pre-push
+
+[hook "ciso-vr-postcommit"]
+	command = [ -f /opt/vault-radar/.uninstall-receipt ] || [ ! -f /opt/vault-radar/./hooks.d/confighook/post-commit ] && exit 0 || exec sh /opt/vault-radar/./hooks.d/confighook/post-commit
+	event = post-commit
 {{- else if not (get . "runner") }}
 # A personal access token from 1Password ($GITHUB_TOKEN, see .1password-personal). Not on a build runner: its jobs
 # bring their own token.
