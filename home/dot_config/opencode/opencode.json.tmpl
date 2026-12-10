@@ -4,9 +4,9 @@
   "plugins": ["{{ .chezmoi.homeDir }}/github-ibm/opencode-ica/dist"],
   "model": "ica/claude-opus-5-5",
 {{- end }}
-  "permission": {
-    "edit": "ask"
-  },
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" }
+  ],
   "keybinds": {
     "leader": "ctrl+x",
     "app_exit": "ctrl+c,ctrl+d,<leader>q",
