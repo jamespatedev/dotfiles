@@ -1,7 +1,8 @@
 {{- /* Claude Code's global instructions: the work Mac gets the work ones, every other machine the personal ones
-       (both in .chezmoitemplates; included as-is, not run as templates). */ -}}
+       (both in .chezmoitemplates; included as-is, not run as templates), then claude-common.md for both. */ -}}
 {{- if get . "work" -}}
 {{ include ".chezmoitemplates/claude-work.md" }}
 {{- else -}}
 {{ include ".chezmoitemplates/claude-personal.md" }}
-{{- end -}}
+{{- end }}
+{{ include ".chezmoitemplates/claude-common.md" }}
