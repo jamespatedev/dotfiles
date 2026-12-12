@@ -47,7 +47,21 @@ never in `~/github`: James's working copies there may have uncommitted work.
    **GitHub Actions**: pin every action, GitHub's own `actions/*` included, to the full commit SHA of a release, with
    the version as a comment (`uses: docker/build-push-action@<sha> # v7.4.0`), converting tag pins as you go. Get the
    SHA from the action's repo (`gh api repos/<owner>/<action>/git/ref/tags/<tag>`; for an annotated tag, follow its
-   object to the commit). Update both the SHA and the comment together, with the same cooldown.
+   object to the commit). Update both the SHA and the comment together, with the same cooldown. Flag any `uses:`
+   still on a movable ref (a tag or branch, not a 40-character SHA) in the report, even where you convert it.
+   Prefer releases that fix a security issue or a deprecation (Node runtime end of life, removed commands).
+   For an action's major bump, read its release notes and put in the pull request body what changes: its runtime
+   (`runs.using` in its action.yml, e.g. node20 -> node24), the minimum runner version it needs, and removed or
+   renamed inputs. The repos also run on self-hosted runners (benchwarmer's Linux containers, mac-runner on the
+   Mac mini, the Windows VM; see homelab's README): if a major needs a newer runner than one of them has, say so.
+   Pull request CI doesn't run workflows triggered only by tags, releases or a schedule (winnow-desktop's release
+   builds, for one), so an action changed only there hasn't been tested by the PR's checks: name it in the report.
+   **Container images** (Dockerfiles, compose files, homelab's stacks): pin each to a version tag and its digest
+   (`image: ollama/ollama:0.12.3@sha256:...`), and bump both together with the same cooldown. An image still on
+   `:latest`, `:main` or another moving tag: pin it to the version it runs now (no upgrade in the same commit), if
+   the project publishes version tags; if it doesn't, pin the digest alone and say so in the report.
+   Moving tags include `:stable` and major-only ones like `:v3`. Leave James's own images (`ghcr.io/jamespatedev/*`,
+   built by his CI and deployed on purpose from `:main` or `:latest`) and `:local` builds as they are.
 4. After updating, reinstall cleanly and re-run the same checks. If the repo has no tests, apply security fixes only,
    and only if build/typecheck still pass. If anything fails, drop the offending package if that fixes it; otherwise
    discard all changes for that repo. Never commit anything that does not pass.
